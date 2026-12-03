@@ -1,0 +1,52 @@
+config firewall ippool
+    edit "IPPOOL-VPN-SAP"
+        set type overload
+        set startip 10.10.10.240
+        set endip 10.10.10.240
+        set comments "SNAT de clientes SSL-VPN hacia los tuneles IPsec"
+    next
+end
+config firewall policy
+    edit 72
+        set name "SSLVPN-EXTERNOS->AGEA"
+        set srcintf "ssl.root"
+        set dstintf "AGEA"
+        set srcaddr "SSLVPN-POOL-EXTERNOS"
+        set dstaddr "NET-AGEA-10.1.200"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set groups "DLA-EXTERNOS"
+        set nat enable
+        set ippool enable
+        set poolname "IPPOOL-VPN-SAP"
+        set logtraffic all
+        set comments "Externos a AGEA, con SNAT para entrar al selector"
+    next
+    edit 73
+        set name "SSLVPN-EXTERNOS->SAPERP"
+        set srcintf "ssl.root"
+        set dstintf "HUAWIE -SAPERP"
+        set srcaddr "SSLVPN-POOL-EXTERNOS"
+        set dstaddr "NET-SAPERP"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set groups "DLA-EXTERNOS"
+        set nat enable
+        set ippool enable
+        set poolname "IPPOOL-VPN-SAP"
+        set logtraffic all
+        set comments "Externos a SAP ERP, con SNAT para entrar al selector"
+    next
+end
+config firewall policy
+    move 72 before 999
+    move 73 before 999
+end
+config vpn ssl web portal
+    edit "PORTAL-EXTERNOS"
+        set split-tunneling-routing-address "NET-VPN-LAN" "NET-AGEA-10.1.200" "NET-SAPERP"
+    next
+end
+execute backup config flash sslvpn-externos-sap
