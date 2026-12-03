@@ -1,0 +1,42 @@
+config firewall addrgrp
+    edit "GRP-VPN-DESTINOS"
+        set member "NET-USERS" "NET-SERVERS" "NET-PVEMGMT"
+        set comment "Redes alcanzables por los clientes SSL-VPN"
+    next
+end
+config firewall policy
+    edit 70
+        set name "SSLVPN->LAN"
+        set srcintf "ssl.root"
+        set dstintf "VL10-USERS" "VL20-SERVERS" "VL25-PVEMGMT"
+        set srcaddr "SSLVPN_TUNNEL_ADDR1"
+        set dstaddr "GRP-VPN-DESTINOS"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set groups "DLAVPN"
+        set nat disable
+        set logtraffic all
+        set comments "Acceso de los clientes SSL-VPN a la red interna"
+    next
+end
+config firewall policy
+    move 70 before 999
+end
+config vpn ssl web portal
+    edit "tunnel-access"
+        set split-tunneling enable
+        set split-tunneling-routing-address "GRP-VPN-DESTINOS"
+    next
+end
+config vpn ssl settings
+    set dns-server1 10.10.10.1
+    set dns-server2 200.0.243.10
+    set servercert "Fortinet_Factory"
+end
+config system dns-server
+    edit "ssl.root"
+        set mode forward-only
+    next
+end
+execute backup config flash
