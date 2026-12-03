@@ -1,3 +1,14 @@
+config firewall address
+    edit "NET-USERS"
+        unset associated-interface
+    next
+    edit "NET-SERVERS"
+        unset associated-interface
+    next
+    edit "NET-PVEMGMT"
+        unset associated-interface
+    next
+end
 config firewall policy
     edit 70
         set name "SSLVPN->LAN"
