@@ -1,0 +1,107 @@
+config firewall address
+    edit "NET-VPN-LAN"
+        set subnet 10.10.10.0 255.255.255.0
+        set comment "LAN de usuarios - destino de los externos"
+    next
+    edit "NET-VPN-TODAS"
+        set subnet 10.10.0.0 255.255.0.0
+        set comment "Todas las VLANs del sitio"
+    next
+    edit "NET-VPN-INTERNAL"
+        set subnet 192.168.1.0 255.255.255.0
+        set comment "Red internal legacy"
+    next
+end
+config firewall address
+    edit "SSLVPN-POOL-EXTERNOS"
+        set type iprange
+        set start-ip 10.10.99.10
+        set end-ip 10.10.99.49
+        set comment "Pool SSL-VPN externos"
+    next
+    edit "SSLVPN-POOL-SYSADMIN"
+        set type iprange
+        set start-ip 10.10.99.100
+        set end-ip 10.10.99.119
+        set comment "Pool SSL-VPN sysadmin"
+    next
+end
+config user group
+    edit "DLA-EXTERNOS"
+    next
+    edit "DLA-Sysadmin"
+        set member "sysadmin"
+    next
+end
+config vpn ssl web portal
+    edit "PORTAL-EXTERNOS"
+        set tunnel-mode enable
+        set web-mode disable
+        set ipv6-tunnel-mode disable
+        set ip-pools "SSLVPN-POOL-EXTERNOS"
+        set split-tunneling enable
+        set split-tunneling-routing-address "NET-VPN-LAN"
+    next
+    edit "PORTAL-SYSADMIN"
+        set tunnel-mode enable
+        set web-mode disable
+        set ipv6-tunnel-mode disable
+        set ip-pools "SSLVPN-POOL-SYSADMIN"
+        set split-tunneling enable
+        set split-tunneling-routing-address "NET-VPN-TODAS" "NET-VPN-INTERNAL"
+    next
+end
+config vpn ssl settings
+    set tunnel-ip-pools "SSLVPN-POOL-EXTERNOS" "SSLVPN-POOL-SYSADMIN"
+    set default-portal "PORTAL-EXTERNOS"
+    config authentication-rule
+        edit 1
+            set groups "DLA-EXTERNOS"
+            set portal "PORTAL-EXTERNOS"
+        next
+        edit 2
+            set groups "DLA-Sysadmin"
+            set portal "PORTAL-SYSADMIN"
+        next
+    end
+end
+config firewall policy
+    edit 70
+        set name "SSLVPN-EXTERNOS->LAN"
+        set srcintf "ssl.root"
+        set dstintf "VL10-USERS"
+        set srcaddr "SSLVPN-POOL-EXTERNOS"
+        set dstaddr "NET-VPN-LAN"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set groups "DLA-EXTERNOS"
+        set nat disable
+        set logtraffic all
+        set comments "Externos: solo la LAN de usuarios"
+    next
+    edit 71
+        set name "SSLVPN-SYSADMIN->TODO"
+        set srcintf "ssl.root"
+        set dstintf "VL10-USERS" "VL20-SERVERS" "VL25-PVEMGMT" "VL30-WIFICORP" "VL35-WIFIGUEST" "VL50-IOT" "VL60-MGMT" "internal"
+        set srcaddr "SSLVPN-POOL-SYSADMIN"
+        set dstaddr "NET-VPN-TODAS" "NET-VPN-INTERNAL"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set groups "DLA-Sysadmin"
+        set nat disable
+        set logtraffic all
+        set comments "Sysadmin: todas las subredes incluida internal"
+    next
+end
+config firewall policy
+    move 70 before 999
+    move 71 before 999
+end
+config system dns-server
+    edit "ssl.root"
+        set mode forward-only
+    next
+end
+execute backup config flash sslvpn-2grupos
