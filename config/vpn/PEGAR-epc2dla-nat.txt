@@ -1,0 +1,52 @@
+config firewall address
+    edit "NET-DLA-10.200.1"
+        set subnet 10.200.1.0 255.255.255.0
+        set comment "DLA Av. San Martin - red destino"
+    next
+    edit "NET-TRANSITO-EPC"
+        set subnet 10.210.10.0 255.255.255.0
+        set comment "Red de transito del tunel a DLA - evita el choque de 10.10.10.0/24"
+    next
+end
+config firewall ippool
+    edit "IPPOOL-EPC2DLA"
+        set type overload
+        set startip 10.210.10.1
+        set endip 10.210.10.1
+        set comments "Origen con el que el EPC se presenta ante DLA"
+    next
+end
+config vpn ipsec phase2-interface
+    edit "EPC2DLA"
+        set src-subnet 10.210.10.0 255.255.255.0
+        set dst-subnet 10.200.1.0 255.255.255.0
+    next
+end
+config router static
+    edit 25
+        set dst 10.200.1.0 255.255.255.0
+        set device "EPC2DLA"
+        set comment "DLA por el tunel EPC2DLA"
+    next
+end
+config firewall policy
+    edit 36
+        set name "LAN->DLA"
+        set srcintf "VL10-USERS"
+        set dstintf "EPC2DLA"
+        set srcaddr "NET-USERS"
+        set dstaddr "NET-DLA-10.200.1"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+        set ippool enable
+        set poolname "IPPOOL-EPC2DLA"
+        set logtraffic all
+        set comments "Usuarios del EPC hacia DLA, enmascarados como 10.210.10.1"
+    next
+end
+config firewall policy
+    move 36 before 999
+end
+execute backup config flash epc2dla-nat
