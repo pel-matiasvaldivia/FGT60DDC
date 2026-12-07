@@ -1,0 +1,51 @@
+config vpn ipsec phase2-interface
+    edit "EPC2DLA"
+        set dst-subnet 10.200.1.0 255.255.255.0
+    next
+end
+config firewall address
+    edit "NET-DLA-10.200.1"
+        set subnet 10.200.1.0 255.255.255.0
+        set comment "DLA Av. San Martin - por el tunel EPC2DLA"
+    next
+end
+config router static
+    edit 25
+        set dst 10.200.1.0 255.255.255.0
+        set device "EPC2DLA"
+        set comment "DLA 10.200.1.0/24 por el tunel"
+    next
+end
+config firewall policy
+    edit 36
+        set name "LAN->DLA"
+        set srcintf "VL10-USERS"
+        set dstintf "EPC2DLA"
+        set srcaddr "NET-USERS"
+        set dstaddr "NET-DLA-10.200.1"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat disable
+        set logtraffic all
+        set comments "Usuarios del EPC hacia la red de DLA"
+    next
+    edit 37
+        set name "DLA->LAN"
+        set srcintf "EPC2DLA"
+        set dstintf "VL10-USERS"
+        set srcaddr "NET-DLA-10.200.1"
+        set dstaddr "NET-USERS"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat disable
+        set logtraffic all
+        set comments "Retorno desde DLA"
+    next
+end
+config firewall policy
+    move 36 before 999
+    move 37 before 999
+end
+execute backup config flash epc2dla
