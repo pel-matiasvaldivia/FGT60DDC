@@ -1,0 +1,27 @@
+config firewall address
+edit "NET-TRANSITO-AGEA"
+set subnet 10.210.20.0 255.255.255.0
+set comment "Red de transito: nuestra 10.10.10.0/24 vista por AGEA"
+next
+end
+config firewall ippool
+edit "IPPOOL-AGEA"
+set type overload
+set startip 10.210.20.1
+set endip 10.210.20.1
+set comments "SNAT de la LAN hacia AGEA - resuelve el solapamiento"
+next
+end
+config vpn ipsec phase2-interface
+edit "LAN to 10.1.200"
+set src-subnet 10.210.20.0 255.255.255.0
+set dst-subnet 10.1.200.0 255.255.254.0
+next
+end
+config firewall policy
+edit 30
+set nat enable
+set ippool enable
+set poolname "IPPOOL-AGEA"
+next
+end
