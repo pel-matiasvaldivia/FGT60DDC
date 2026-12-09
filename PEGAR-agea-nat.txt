@@ -25,3 +25,11 @@ set ippool enable
 set poolname "IPPOOL-AGEA"
 next
 end
+config firewall policy
+edit 72
+unset poolname
+set ippool disable
+set nat disable
+set comments "Externos a AGEA por el selector 10.10.99.0/24 - sin SNAT"
+next
+end
