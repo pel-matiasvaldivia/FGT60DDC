@@ -14,3 +14,8 @@ set comments "Sysadmin a AGEA por el selector 10.10.99.0/24"
 next
 move 74 before 999
 end
+config vpn ssl web portal
+edit "PORTAL-SYSADMIN"
+set split-tunneling-routing-address "NET-VPN-TODAS" "NET-VPN-INTERNAL" "NET-AGEA-10.1.200" "NET-SAPERP"
+next
+end
