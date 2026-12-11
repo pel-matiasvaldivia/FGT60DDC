@@ -1,0 +1,16 @@
+config firewall policy
+edit 74
+set name "SSLVPN-SYSADMIN->AGEA"
+set srcintf "ssl.root"
+set dstintf "AGEA"
+set action accept
+set srcaddr "SSLVPN-POOL-SYSADMIN"
+set dstaddr "NET-AGEA-10.1.200"
+set schedule "always"
+set service "ALL"
+set groups "DLA-Sysadmin"
+set logtraffic all
+set comments "Sysadmin a AGEA por el selector 10.10.99.0/24"
+next
+move 74 before 999
+end
