@@ -1,0 +1,77 @@
+config system interface
+edit "VL10-USERS"
+set secondary-IP enable
+config secondaryip
+edit 1
+set ip 10.10.10.1 255.255.255.0
+set allowaccess ping
+next
+end
+next
+end
+config system interface
+edit "VL10-USERS"
+set ip 10.10.98.1 255.255.255.0
+next
+end
+config system dhcp server
+edit 10
+set default-gateway 10.10.98.1
+set netmask 255.255.255.0
+set dns-server1 10.10.98.1
+set dns-server2 200.0.243.10
+config ip-range
+edit 1
+set start-ip 10.10.98.50
+set end-ip 10.10.98.230
+next
+end
+config reserved-address
+edit 1
+set ip 10.10.98.56
+next
+edit 2
+set ip 10.10.98.65
+next
+end
+next
+end
+config system dns-server
+edit "VL10-USERS"
+set mode forward-only
+next
+end
+config firewall address
+edit "NET-USERS"
+set subnet 10.10.98.0 255.255.255.0
+next
+edit "NET-VPN-LAN"
+set subnet 10.10.98.0 255.255.255.0
+next
+edit "HOST-ADMIN-10.10.10.56"
+set subnet 10.10.98.56 255.255.255.255
+next
+end
+config firewall address
+rename "HOST-ADMIN-10.10.10.56" to "HOST-ADMIN-10.10.98.56"
+end
+config firewall ippool
+edit "IPPOOL-VPN-SAP"
+set startip 10.10.98.240
+set endip 10.10.98.240
+next
+end
+config vpn ipsec phase2-interface
+edit "LAN to 10.1.200"
+set src-subnet 10.10.98.0 255.255.255.0
+next
+edit "LAN to HUAWEI SAP ERP"
+set src-subnet 10.10.98.0 255.255.255.0
+next
+edit "EPC2DLA"
+set src-subnet 10.10.98.0 255.255.255.0
+next
+end
+config vpn ssl settings
+set dns-server1 10.10.98.1
+end
